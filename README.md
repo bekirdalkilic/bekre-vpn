@@ -1,8 +1,10 @@
 # Bekre VPN
 
-Kendi Linux sunucuna kurduğun kişisel VPN: WireGuard (UDP 443) ve Stunnel içinden OpenVPN (TCP 443). İkinci mod, UDP'nin kısıtlandığı ağlar için.
+Kendi Linux sunucumda kullanmak için geliştirdiğim kişisel VPN projesi. Normal kullanımda WireGuard, UDP bağlantısının kısıtlandığı ağlarda ise OpenVPN + Stunnel kullandım. Üniversite ağında WireGuard çalışmadığında ikinci mod üzerinden bağlantı kurdum.
 
-Öğrenme amaçlı bir proje; üretim için doğrulanmadı. Kod incelemeleri yapay zeka (Claude) desteğiyle yapıldı. Ticari kullanım yasak, bkz. [NOTICE.md](NOTICE.md).
+Kullanıcı ekleme, IP dağıtımı ve yapılandırma dosyalarının hazırlanmasını Bash betikleriyle otomatikleştirdim. Bağlantıları yönetmek için Python ve CustomTkinter ile bir masaüstü arayüzü geliştirdim.
+
+Mayıs 2026'da WireGuard ve OpenVPN + Stunnel modlarını gerçek bir VPS üzerinde kullandım. İki modda da çıkış IP'sinin sunucunun IP'si olduğunu ve IPv6 sızıntısı olmadığını kontrol ettim. Bu testler projenin önceki sürümüne ait. Güncel sürümü gerçek ortamda henüz tekrar test etmedim.
 
 ## Kullanılan teknolojiler
 
@@ -25,10 +27,10 @@ client/vpn_client.py          arayüz
 client/build_windows.bat      elle EXE derleme
 server/scripts/add-user.sh    anahtar, sertifika, IP ve istemci config'i üretir
 server/scripts/remove-user.sh sertifikayı iptal eder, peer'ı siler
-server/scripts/create-package.sh  kullanıcıya verilecek zip ve SHA256
+server/scripts/create-package.sh  istemci paketi ve SHA-256 özeti
 server/scripts/list-users.sh  son handshake'e göre durum
 server/configs/               WireGuard ve Stunnel sunucu şablonları
-tests/                        sahte (mock) komutlarla betik testleri
+tests/                        Bash betikleri için mock testleri
 docs/                         mimari, güvenlik ve test notları
 .github/workflows/build-release.yml  tag push'unda EXE derler
 ```
@@ -37,7 +39,7 @@ docs/                         mimari, güvenlik ve test notları
 
 ### Sunucu (Ubuntu 24.04, root olarak)
 
-Bu adımlar sıfır sunucu içindir. Kurulu bir sunucuda tekrar çalıştırırsan anahtarlar ve `wg0.conf` içindeki kullanıcılar silinir. WireGuard şablonu, tünel açıkken sunucunun tamamında IPv6'yı kapatır.
+Kurulum adımları yeni bir Ubuntu sunucusu içindir. Kurulu bir sunucuda tekrar çalıştırırsan anahtarlar ve `wg0.conf` içindeki kullanıcılar silinir. WireGuard şablonu, tünel açıkken sunucunun tamamında IPv6'yı kapatır.
 
 ```bash
 apt update
@@ -125,6 +127,8 @@ mkdir -p client/configs
 .venv/bin/python client/vpn_client.py
 ```
 
+İstemci yetki isteyen komutlar için `pkexec` (polkit) kullanır.
+
 Dikkat: WireGuard modu `/etc/wireguard/wg0.conf` dosyasının üzerine yazar.
 
 ### İstemci (Windows)
@@ -149,6 +153,11 @@ Sunucuda:
 /root/scripts/add-user.sh ahmet
 /root/scripts/create-package.sh ahmet    # /root/packages/ahmet.zip
 /root/scripts/list-users.sh
+```
+
+Kullanıcıyı silmek gerektiğinde, ayrıca:
+
+```bash
 /root/scripts/remove-user.sh ahmet
 ```
 
@@ -175,7 +184,10 @@ bash tests/run_all.sh
 
 - OpenVPN `server.conf` şablonu yok. `crl-verify` eksikse silinen kullanıcı bağlanmaya devam eder.
 - Arayüz bağlantı durumunu güvenilir göstermiyor: WireGuard handshake doğrulanmıyor, OpenVPN kapanırsa durum güncellenmiyor.
+- İstemci `stunnel.conf` sunucu sertifikasını doğrulamıyor. Sunucuyu yalnızca içteki OpenVPN TLS katmanı doğruluyor.
 - İstemci özel anahtarları sunucuda ve zip paketinde duruyor, CA anahtarı da aynı sunucuda.
 - Kill switch yalnızca Linux, WireGuard modu ve IPv4 için var. Gerçek ortamda test edilmedi.
 
-Diğer bulgular: [docs/SECURITY.md](docs/SECURITY.md), [docs/TESTING.md](docs/TESTING.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Teknik dokümantasyon: [docs/SECURITY.md](docs/SECURITY.md), [docs/TESTING.md](docs/TESTING.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+Öğrenme amaçlı bir proje; üretim için doğrulanmadı. Kod incelemeleri yapay zeka (Claude) desteğiyle yapıldı. Ticari kullanım yasak, bkz. [NOTICE.md](NOTICE.md).
