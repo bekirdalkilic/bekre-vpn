@@ -37,6 +37,8 @@ docs/                         mimari, güvenlik ve test notları
 
 ### Sunucu (Ubuntu 24.04, root olarak)
 
+Bu adımlar sıfır sunucu içindir. Kurulu bir sunucuda tekrar çalıştırırsan anahtarlar ve `wg0.conf` içindeki kullanıcılar silinir. WireGuard şablonu, tünel açıkken sunucunun tamamında IPv6'yı kapatır.
+
 ```bash
 apt update
 apt install -y git wireguard openvpn stunnel4 easy-rsa iptables python3 zip openssl
@@ -91,7 +93,6 @@ mkdir -p /root/scripts
 cp server/scripts/*.sh client/vpn_client.py /root/scripts/
 chmod +x /root/scripts/*.sh
 sed -i 's/^SERVER_IP="<SUNUCU_IP>"/SERVER_IP="203.0.113.10"/' /root/scripts/add-user.sh
-echo 3 > /etc/wireguard/ip_registry
 ```
 
 ### İstemci (Linux)

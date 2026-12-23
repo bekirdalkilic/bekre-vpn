@@ -34,3 +34,8 @@ Thumbs.db
 installers/*.msi
 installers/*.exe
 BekreVPN.exe
+
+# Sanal ortam, ortam degiskenleri ve istemci ayarlari
+.venv/
+.env
+client/configs/
